@@ -6,7 +6,7 @@ export default function AlertAction() {
       variant="warning"
       title="Addons are locked"
       action={
-        <Button size="sm" variant="secondary">
+        <Button size="sm">
           Unlink
         </Button>
       }

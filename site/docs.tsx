@@ -113,9 +113,9 @@ function Demo({ demo }: { demo: DemoEntry }) {
         <h3 className="text-[0.9375rem] font-medium">{demo.title}</h3>
         {demo.description ? <p className="mt-0.5 text-sm text-muted-foreground">{demo.description}</p> : null}
       </div>
-      <figure className="flex flex-col gap-2">
+      <figure className="overflow-hidden rounded-2xl">
         {render ? (
-          <div className={cn('flex min-h-40 flex-wrap items-center justify-center gap-3 rounded-2xl bg-surface p-8 sm:p-10', demo.preview)}>
+          <div className={cn('flex min-h-40 flex-wrap items-center justify-center gap-3 rounded-t-2xl bg-surface p-8 sm:p-10 [&>*]:self-auto!', demo.preview)}>
             <Component />
           </div>
         ) : null}
@@ -144,21 +144,23 @@ function CodeBlock({ code }: { code: string }) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-[#0a0a0b]">
+    <div className="relative bg-(--code-bg)">
       <pre
-        className={cn('code overflow-x-auto py-3.5 pl-4 pr-12 font-mono text-[0.8125rem] leading-relaxed', long && !expanded && 'overflow-y-hidden')}
+        className={cn('code overflow-x-auto scrollbar-none py-3.5 pl-4 pr-12 font-mono text-[0.8125rem] leading-relaxed', long && !expanded && 'overflow-y-hidden')}
         style={long && !expanded ? { maxHeight: `${COLLAPSED_LINES * 1.625 + 1.75}rem` } : undefined}
       >
         <code dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
-      <Tooltip content={copied ? 'Copied' : 'Copy'}>
-        <Button size="icon-sm" variant="ghost" aria-label="Copy code" onClick={copy} className="absolute right-2 top-2 text-white/60 hover:bg-white/10 hover:text-white">
-          {copied ? <RiCheckLine className="text-[#4ade80]" /> : <RiFileCopyFill />}
-        </Button>
-      </Tooltip>
+      <div className="absolute right-0 top-0 bg-linear-to-l from-(--code-bg) from-70% to-transparent pb-2 pl-8 pr-2 pt-2">
+        <Tooltip content={copied ? 'Copied' : 'Copy'}>
+          <Button size="icon-sm" variant="ghost" aria-label="Copy code" onClick={copy} className="text-white/60 hover:bg-white/10 hover:text-white">
+            {copied ? <RiCheckLine className="text-[#4ade80]" /> : <RiFileCopyFill />}
+          </Button>
+        </Tooltip>
+      </div>
       {long ? (
-        <div className={cn('flex justify-center pb-3', !expanded && 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0a0a0b] from-40% to-transparent pt-12')}>
-          <Button size="sm" variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/15" onClick={() => setExpanded((v) => !v)}>
+        <div className={cn('flex justify-center pb-3', !expanded && 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-(--code-bg) from-40% to-transparent pt-12')}>
+          <Button size="sm" variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/15 hover:text-white" onClick={() => setExpanded((v) => !v)}>
             {expanded ? 'Collapse' : 'Show full code'}
             <RiArrowDownSLine className={cn('transition-transform', expanded && 'rotate-180')} />
           </Button>

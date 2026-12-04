@@ -32,7 +32,7 @@ export function EmptyState({
   className?: string
 }) {
   return (
-    <div className={cn('empty-state flex w-full flex-col items-center justify-center gap-3 self-stretch rounded-xl bg-inset px-6 py-12 text-center', className)}>
+    <div className={cn('empty-state flex w-full flex-col items-center justify-center gap-3 self-stretch rounded-xl bg-inset px-6 py-12 dark:bg-foreground/[0.04] text-center', className)}>
       {icon}
       <div className="flex max-w-md flex-col items-center">
         <div className="text-[0.9375rem] font-medium">{title}</div>
@@ -115,10 +115,10 @@ export function Code({ className, ...props }: ComponentProps<'code'>) {
 }
 
 const ALERT = {
-  info: { box: 'bg-info-soft', text: 'text-info', icon: RiInformationFill },
-  success: { box: 'bg-success-soft', text: 'text-success', icon: RiCheckboxCircleFill },
-  warning: { box: 'bg-warning-soft', text: 'text-warning', icon: RiErrorWarningFill },
-  danger: { box: 'bg-danger-soft', text: 'text-danger', icon: RiCloseCircleFill },
+  info: { box: 'bg-info-soft', text: 'text-info', icon: RiInformationFill, action: '[&_button]:bg-info/20 [&_button]:text-info [&_button:hover]:bg-info/30' },
+  success: { box: 'bg-success-soft', text: 'text-success', icon: RiCheckboxCircleFill, action: '[&_button]:bg-success/20 [&_button]:text-success [&_button:hover]:bg-success/30' },
+  warning: { box: 'bg-warning-soft', text: 'text-warning', icon: RiErrorWarningFill, action: '[&_button]:bg-warning/20 [&_button]:text-warning [&_button:hover]:bg-warning/30' },
+  danger: { box: 'bg-danger-soft', text: 'text-danger', icon: RiCloseCircleFill, action: '[&_button]:bg-danger/20 [&_button]:text-danger [&_button:hover]:bg-danger/30' },
 }
 
 export function Alert({
@@ -145,7 +145,7 @@ export function Alert({
         {title ? <div className={cn('font-medium', tone.text)}>{title}</div> : null}
         {children ? <div className={cn(title && 'text-muted-foreground')}>{children}</div> : null}
       </div>
-      {action ? <div className="shrink-0 self-center">{action}</div> : null}
+      {action ? <div className={cn('shrink-0 self-center', tone.action)}>{action}</div> : null}
     </div>
   )
 }

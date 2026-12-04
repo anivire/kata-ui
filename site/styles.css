@@ -12,6 +12,14 @@
   --accent-c: 0.12;
 }
 
+:root {
+  --code-bg: #0a0a0b;
+}
+.dark {
+  /* lighter than the dark page so the block does not melt into it */
+  --code-bg: oklch(0.2 var(--tint) var(--hue));
+}
+
 .code {
   --sh-class: #facc15;
   --sh-identifier: #e4e4e7;

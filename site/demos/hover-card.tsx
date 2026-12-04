@@ -14,7 +14,7 @@ export default function HoverCardProfile() {
           <img src="images/avatar.svg" alt="" className="size-10 shrink-0 rounded-full" />
           <div className="min-w-0">
             <div className="text-sm font-medium">anivire</div>
-            <p className="mt-0.5 text-sm text-muted-foreground">Frontend developer</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">Joined in March 2024</p>
           </div>
         </HoverCardContent>
       </HoverCard>{' '}

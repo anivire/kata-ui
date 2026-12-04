@@ -161,7 +161,6 @@ export const GROUPS: Group[] = [
       },
       { id: 'collapsible', title: 'Collapsible', description: 'A section that expands in place. The chevron in CollapsibleTrigger turns when it is open.', demos: [{ file: 'collapsible', title: 'Advanced settings', preview: 'bg-background' }] },
       { id: 'image', title: 'Image', description: 'An image that fades in once loaded and shows a fallback on error.', demos: [{ file: 'image-posters', title: 'Posters with a fallback' }] },
-      { id: 'star-icon', title: 'StarIcon', description: 'A rating icon, filled or outlined.', demos: [{ file: 'star-rating', title: 'Rating' }] },
       { id: 'kbd', title: 'Kbd', description: 'A key or a key combination.', demos: [{ file: 'kbd', title: 'Shortcut' }] },
       { id: 'code', title: 'Code', description: 'Inline code within text.', demos: [{ file: 'code', title: 'In a paragraph' }] },
     ],
