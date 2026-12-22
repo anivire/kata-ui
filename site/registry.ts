@@ -123,7 +123,7 @@ export const GROUPS: Group[] = [
       { id: 'dropdown-menu', title: 'DropdownMenu', description: 'An actions menu. It does not block the page by default (modal=false).', demos: [{ file: 'dropdown-menu', title: 'Item actions' }] },
       { id: 'hover-card', title: 'HoverCard', description: 'A preview on hover, for mentions and links.', demos: [{ file: 'hover-card', title: 'User profile' }] },
       { id: 'dialog', title: 'Dialog', description: 'A modal with a title and a description. Closes on Esc and on outside click.', demos: [{ file: 'dialog', title: 'Delete confirmation' }] },
-      { id: 'lightbox', title: 'Lightbox', description: 'A fullscreen image viewer. Click anywhere to close.', demos: [{ file: 'lightbox', title: 'Screenshot' }] },
+      { id: 'lightbox', title: 'Lightbox', description: 'A fullscreen image viewer. Click anywhere to close. Pass gallery to page through a set with the arrows or the arrow keys.', demos: [{ file: 'lightbox', title: 'Screenshot' }, { file: 'lightbox-gallery', title: 'Gallery' }] },
     ],
   },
   {

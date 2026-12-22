@@ -1,6 +1,6 @@
-import { RiArrowDownSLine, RiCheckFill, RiCloseFill } from '@remixicon/react'
+import { RiArrowDownSLine, RiArrowLeftSLine, RiArrowRightSLine, RiCheckFill, RiCloseFill } from '@remixicon/react'
 import { Dialog as D, DropdownMenu as M, HoverCard as H, Popover as P, Select as S, Switch as Sw, Tooltip as T } from 'radix-ui'
-import type { ComponentProps, ReactNode } from 'react'
+import { type ComponentProps, type ReactNode, useState } from 'react'
 import { cn } from '../lib/cn'
 
 const surface =
@@ -64,17 +64,52 @@ export function DialogContent({
   )
 }
 
-export function Lightbox({ src, title, closeLabel, children }: { src: string; title: string; closeLabel: string; children: ReactNode }) {
+export interface LightboxGallery {
+  items: { src: string; title: string }[]
+  index: number
+  prevLabel: string
+  nextLabel: string
+}
+
+const lightboxArrow = 'absolute top-1/2 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70 [&_svg]:size-6'
+
+export function Lightbox({ src, title, closeLabel, gallery, children }: { src: string; title: string; closeLabel: string; gallery?: LightboxGallery; children: ReactNode }) {
+  const [current, setCurrent] = useState(0)
+  const items = gallery?.items ?? []
+  const many = items.length > 1
+  const shown = (many && items[current % items.length]) || { src, title }
+  const step = (delta: number) => setCurrent((i) => (i + delta + items.length) % items.length)
   return (
-    <D.Root>
+    <D.Root onOpenChange={(open) => open && setCurrent(gallery?.index ?? 0)}>
       <D.Trigger asChild>{children}</D.Trigger>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm animate-fade" />
-        <D.Content aria-describedby={undefined} className="fixed inset-0 z-50 outline-none">
-          <D.Title className="sr-only">{title}</D.Title>
+        <D.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-50 outline-none"
+          onKeyDown={(e) => {
+            if (!many || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+            e.preventDefault()
+            step(e.key === 'ArrowLeft' ? -1 : 1)
+          }}
+        >
+          <D.Title className="sr-only">{shown.title}</D.Title>
           <D.Close aria-label={closeLabel} className="flex size-full cursor-zoom-out items-center justify-center p-4 sm:p-8">
-            <img src={src} alt={title} className="max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] animate-zoom rounded-xl object-contain shadow-2xl sm:max-h-[calc(100dvh-4rem)] sm:max-w-[calc(100vw-4rem)]" />
+            <img src={shown.src} alt={shown.title} className={cn('max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] animate-zoom rounded-xl object-contain shadow-2xl sm:max-h-[calc(100dvh-4rem)]', many ? 'sm:max-w-[calc(100vw-9rem)]' : 'sm:max-w-[calc(100vw-4rem)]')} />
           </D.Close>
+          {many ? (
+            <>
+              <button type="button" aria-label={gallery!.prevLabel} onClick={() => step(-1)} className={cn(lightboxArrow, 'left-3 sm:left-5')}>
+                <RiArrowLeftSLine />
+              </button>
+              <button type="button" aria-label={gallery!.nextLabel} onClick={() => step(1)} className={cn(lightboxArrow, 'right-3 sm:right-5')}>
+                <RiArrowRightSLine />
+              </button>
+              <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-xs font-medium tabular-nums text-white">
+                {(current % items.length) + 1} / {items.length}
+              </span>
+            </>
+          ) : null}
           <D.Close aria-label={closeLabel} className="absolute right-4 top-4 grid size-9 cursor-pointer place-items-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70">
             <RiCloseFill className="size-5" />
           </D.Close>
