@@ -65,22 +65,37 @@ export function DialogContent({
 }
 
 export interface LightboxGallery {
-  items: { src: string; title: string }[]
+  items: { src: string; title: string; thumb?: string }[]
   index: number
   prevLabel: string
   nextLabel: string
 }
 
+const LIGHTBOX_PRELOAD = [0, 1, -1, 2, -2]
 const lightboxArrow = 'absolute top-1/2 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70 [&_svg]:size-6'
 
 export function Lightbox({ src, title, closeLabel, gallery, children }: { src: string; title: string; closeLabel: string; gallery?: LightboxGallery; children: ReactNode }) {
   const [current, setCurrent] = useState(0)
+  const [moved, setMoved] = useState(false)
+  const [ready, setReady] = useState<ReadonlySet<string>>(new Set())
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   const items = gallery?.items ?? []
   const many = items.length > 1
-  const shown = (many && items[current % items.length]) || { src, title }
-  const step = (delta: number) => setCurrent((i) => (i + delta + items.length) % items.length)
+  const shown = (many && items[current % items.length]) || { src, title, thumb: undefined }
+  const nearby = many ? [...new Set(LIGHTBOX_PRELOAD.map((delta) => items[(((current + delta) % items.length) + items.length) % items.length]!.src))] : []
+  const placeholder = many && size && !ready.has(shown.src) ? shown.thumb : undefined
+  const markReady = (url: string) => setReady((prev) => (prev.has(url) ? prev : new Set(prev).add(url)))
+  const step = (delta: number) => {
+    setMoved(true)
+    setCurrent((i) => (i + delta + items.length) % items.length)
+  }
   return (
-    <D.Root onOpenChange={(open) => open && setCurrent(gallery?.index ?? 0)}>
+    <D.Root onOpenChange={(open) => {
+        if (!open) return
+        setCurrent(gallery?.index ?? 0)
+        setMoved(false)
+        setSize(null)
+      }}>
       <D.Trigger asChild>{children}</D.Trigger>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm animate-fade" />
@@ -95,10 +110,26 @@ export function Lightbox({ src, title, closeLabel, gallery, children }: { src: s
         >
           <D.Title className="sr-only">{shown.title}</D.Title>
           <D.Close aria-label={closeLabel} className="flex size-full cursor-zoom-out items-center justify-center p-4 sm:p-8">
-            <img src={shown.src} alt={shown.title} className={cn('max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] animate-zoom rounded-xl object-contain shadow-2xl sm:max-h-[calc(100dvh-4rem)]', many ? 'sm:max-w-[calc(100vw-9rem)]' : 'sm:max-w-[calc(100vw-4rem)]')} />
+            <img
+              key={shown.src}
+              src={placeholder ?? shown.src}
+              alt={shown.title}
+              style={placeholder && size ? { width: size.width, aspectRatio: `${size.width} / ${size.height}` } : undefined}
+              onLoad={(e) => {
+                if (!placeholder) setSize({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })
+              }}
+              className={cn(
+                'max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] rounded-xl object-contain shadow-2xl sm:max-h-[calc(100dvh-4rem)]',
+                many ? 'sm:max-w-[calc(100vw-9rem)]' : 'sm:max-w-[calc(100vw-4rem)]',
+                !moved && 'animate-zoom',
+              )}
+            />
           </D.Close>
           {many ? (
             <>
+              {nearby.map((url) => (
+                <img key={url} src={url} alt="" hidden onLoad={() => markReady(url)} onError={() => markReady(url)} />
+              ))}
               <button type="button" aria-label={gallery!.prevLabel} onClick={() => step(-1)} className={cn(lightboxArrow, 'left-3 sm:left-5')}>
                 <RiArrowLeftSLine />
               </button>

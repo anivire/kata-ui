@@ -1,6 +1,6 @@
 import { Lightbox } from '@anivire/kata-ui'
 
-const SHOTS = ['images/cover.svg', 'images/poster-1.svg', 'images/poster-2.svg', 'images/poster-3.svg'].map((src, i) => ({ src, title: `Screenshot ${i + 1}` }))
+const SHOTS = ['images/cover.svg', 'images/poster-1.svg', 'images/poster-2.svg', 'images/poster-3.svg'].map((src, i) => ({ src, thumb: src, title: `Screenshot ${i + 1}` }))
 
 export default function LightboxGallery() {
   return (
